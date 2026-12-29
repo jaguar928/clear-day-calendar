@@ -31,6 +31,7 @@ use the editor.
 
 ## Project rules
 
-- The log is stored only in the browser (`src/lib/store.ts`, localStorage); there is no backend or account. Why: the data is private and the owner logs on one phone.
-- All streak, level, badge and goal rules live as pure functions in `src/lib/tracker.ts`, tested in `src/test/tracker.test.ts`. Why: stats must recalculate from the day map alone.
-- Installable through the web manifest only; no service worker. Why: offline use was not asked for.
+- The product is the native phone app under `expo/` (Expo Router, NativeWind). The web app under `src/` is an earlier version and gets no new features. Why: the owner asked for a real Android and iPhone app.
+- The log is stored only on the device (`expo/lib/store.ts`, AsyncStorage); there is no backend or account. Why: the data is private and the owner logs on one phone.
+- All streak, level, badge and goal rules live as pure functions in `expo/lib/tracker.ts`, tested with `bun test` in `expo/lib/tracker.test.ts`. Why: stats must recalculate from the day map alone.
+- The phone app is dark in both appearances and takes every colour from `expo/global.css` and `expo/lib/theme.ts`. Why: it is used at night and must not flash light.
