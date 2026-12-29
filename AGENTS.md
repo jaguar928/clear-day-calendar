@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- The log is stored only in the browser (`src/lib/store.ts`, localStorage); there is no backend or account. Why: the data is private and the owner logs on one phone.
+- All streak, level, badge and goal rules live as pure functions in `src/lib/tracker.ts`, tested in `src/test/tracker.test.ts`. Why: stats must recalculate from the day map alone.
+- Installable through the web manifest only; no service worker. Why: offline use was not asked for.
