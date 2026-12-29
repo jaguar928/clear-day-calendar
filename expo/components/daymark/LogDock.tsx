@@ -1,3 +1,4 @@
+import { RELAPSE_MARK } from "@/components/daymark/DayTile";
 import { SymbolView } from "expo-symbols";
 import { Pressable, Text, View } from "react-native";
 
@@ -73,7 +74,7 @@ export function LogDock({ dayKey, status, todayKey, example }: Props) {
           className="active:opacity-80"
           style={[action, { flex: 1, backgroundColor: c.secondary }, relapse && { borderWidth: 1.5, borderColor: c.relapse }]}
         >
-          <SymbolView {...symbolProps("xmark")} size={18} tintColor={relapse ? c.relapse : c.mutedForeground} />
+          <Text allowFontScaling={false} accessible={false} style={{ fontSize: 17 }}>{RELAPSE_MARK}</Text>
           <Text style={{ fontSize: 17, fontWeight: "600", color: relapse ? c.relapse : c.foreground }}>Relapsed</Text>
         </Pressable>
         <Pressable
