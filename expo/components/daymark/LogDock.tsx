@@ -1,4 +1,4 @@
-import { RELAPSE_MARK } from "@/components/daymark/DayTile";
+import { CLEAN_MARK, RELAPSE_MARK } from "@/components/daymark/DayTile";
 import { SymbolView } from "expo-symbols";
 import { Pressable, Text, View } from "react-native";
 
@@ -85,7 +85,7 @@ export function LogDock({ dayKey, status, todayKey, example }: Props) {
           className="active:opacity-80"
           style={[action, { flex: 1.4, backgroundColor: c.primary }, clean && { borderBottomWidth: 3, borderBottomColor: c.cleanLo }]}
         >
-          <SymbolView {...symbolProps("checkmark")} size={18} tintColor={c.primaryForeground} />
+          <Text allowFontScaling={false} accessible={false} style={{ fontSize: 17 }}>{CLEAN_MARK}</Text>
           <Text style={{ fontSize: 17, fontWeight: "700", color: c.primaryForeground }}>{clean ? "Clean day" : "Clean"}</Text>
         </Pressable>
       </View>

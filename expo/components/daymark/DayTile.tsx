@@ -19,12 +19,13 @@ type Props = {
 
 const LIP = 3;
 
-/** The mark the owner chose for a relapsed day; the only emoji in the app. */
+/** The marks on logged days, asked for by the owner; the only emoji in the app. */
 export const RELAPSE_MARK = "\u{1F4A6}";
+export const CLEAN_MARK = "\u{1F6E1}\u{FE0F}";
 
 /**
- * One day of the month. Clean is a tile of mint enamel with a lit top edge and a darker lower lip; relapsed is an
- * unfilled blank with the relapse mark as a watermark and the date in its corner; not logged is bare felt one step lighter than the ground.
+ * One day of the month. Clean is a tile of softened green enamel with a lit top edge and a darker lower lip; relapsed
+ * is a soft red tile. Both carry their mark with the date in the corner; not logged is bare felt one step lighter than the ground.
  */
 export const DayTile = memo(function DayTile({ dayKey, day, label, status, future, today, selected, height, onSelect }: Props) {
   const c = useThemeColors();
@@ -44,7 +45,7 @@ export const DayTile = memo(function DayTile({ dayKey, day, label, status, futur
         style={[
           styles.face,
           clean && { backgroundColor: c.cleanLo },
-          relapse && { borderWidth: 1, borderColor: c.border },
+          relapse && { backgroundColor: c.relapseTile, borderWidth: 1, borderColor: c.relapseEdge },
           !clean && !relapse && !future && { backgroundColor: c.tile },
         ]}
       >
@@ -55,24 +56,23 @@ export const DayTile = memo(function DayTile({ dayKey, day, label, status, futur
             style={[styles.enamel, { bottom: LIP }]}
           />
         ) : null}
-        {relapse ? (
-          <Text allowFontScaling={false} accessible={false} style={styles.mark}>
-            {RELAPSE_MARK}
+        {clean || relapse ? (
+          <Text allowFontScaling={false} accessible={false} style={[styles.mark, clean && { marginBottom: LIP }]}>
+            {clean ? CLEAN_MARK : RELAPSE_MARK}
           </Text>
         ) : null}
         <Text
           allowFontScaling={false}
           style={[
             styles.number,
-            { color: clean ? c.primaryForeground : c.mutedForeground, marginBottom: clean ? LIP : 0 },
-            clean && styles.numberClean,
-            relapse && styles.numberCorner,
+            { color: clean ? c.foreground : relapse ? c.relapseInk : c.mutedForeground },
+            (clean || relapse) && styles.numberCorner,
             future && { opacity: 0.35 },
           ]}
         >
           {day}
         </Text>
-        {today ? <View style={[styles.todayDot, { backgroundColor: clean ? c.primaryForeground : c.brass }]} /> : null}
+        {today ? <View style={[styles.todayDot, { backgroundColor: clean ? c.foreground : c.brass }]} /> : null}
       </View>
       {selected ? <View pointerEvents="none" style={[styles.ring, { borderColor: c.foreground }]} /> : null}
     </Pressable>
@@ -83,7 +83,6 @@ const styles = StyleSheet.create({
   face: { flex: 1, borderRadius: radius.control, overflow: "hidden", alignItems: "center", justifyContent: "center" },
   enamel: { position: "absolute", top: 0, left: 0, right: 0, borderRadius: radius.control },
   number: { fontSize: 16, fontWeight: "500", fontVariant: ["tabular-nums"] },
-  numberClean: { fontWeight: "700" },
   numberCorner: { position: "absolute", top: 4, left: 6, fontSize: 11, fontWeight: "600" },
   mark: { fontSize: 20, lineHeight: 26, opacity: 0.85, marginTop: 6 },
   todayDot: { position: "absolute", bottom: 7, width: 4, height: 4, borderRadius: 2 },
