@@ -3,7 +3,7 @@ import { SymbolView } from "expo-symbols";
 import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { BadgeArt } from "@/components/daymark/BadgeArt";
+import { BadgeCoin } from "@/components/daymark/BadgeCoin";
 import { EmptyState } from "@/components/native";
 import { ZoomTarget } from "@/components/ui/ZoomLink";
 import { badgeFor } from "@/lib/badges";
@@ -50,7 +50,7 @@ export default function BadgeScreen() {
       }}
     >
       <ZoomTarget style={{ alignItems: "center" }}>
-        <BadgeArt badge={badge} earned={earned} size={264} />
+        <BadgeCoin badge={badge} earned={earned} size={264} />
       </ZoomTarget>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginTop: 32 }}>
         {earned ? null : <SymbolView {...symbolProps("lock.fill")} size={15} tintColor={c.mutedForeground} />}
@@ -66,6 +66,10 @@ export default function BadgeScreen() {
           ? `You reached a ${badge.days}-day streak.`
           : `Unlocks at a ${badge.days}-day streak.\n${left} ${left === 1 ? "day" : "days"} to go.`}
       </Text>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 20 }}>
+        <SymbolView {...symbolProps("arrow.triangle.2.circlepath")} size={15} tintColor={c.mutedForeground} />
+        <Text style={{ fontSize: 13, lineHeight: 18, color: c.mutedForeground }}>Drag or tap the badge to turn it over</Text>
+      </View>
       <View style={{ flex: 1, minHeight: 48 }} />
       <Text style={{ fontFamily: fonts.display, fontSize: 17, lineHeight: 22, letterSpacing: -0.3, color: c.mutedForeground }}>Daymark</Text>
     </ScrollView>
