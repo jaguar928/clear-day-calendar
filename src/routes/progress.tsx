@@ -1,13 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Award, Check, Flame, Lock, Percent, Sparkles, Trophy, X } from "lucide-react";
+import { Check, Flame, Lock, Percent, Sparkles, Trophy, X } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
 
+import { BadgeArt } from "@/components/BadgeArt";
 import { ProgressRing } from "@/components/ProgressRing";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { useToday } from "@/hooks/use-today";
+import { BADGES, type BadgeInfo } from "@/lib/badges";
 import { setGoal, useTracker } from "@/lib/store";
 import {
-  BADGE_DAYS,
   GOAL_PRESETS,
   MAX_GOAL,
   computeStats,
@@ -40,11 +42,13 @@ function ProgressPage() {
   const { days, goal } = useTracker();
   const [customOpen, setCustomOpen] = useState(false);
   const [customValue, setCustomValue] = useState("");
+  const [openBadge, setOpenBadge] = useState<BadgeInfo | null>(null);
 
   if (!today) return <div className="flex-1" aria-busy="true" />;
 
   const stats = computeStats(days, today);
   const level = levelFor(stats.totalClean);
+  const openBadgeEarned = openBadge !== null && stats.bestStreak >= openBadge.days;
   const progress = goal === null ? null : goalProgress(stats.currentStreak, goal);
   const isPreset = goal !== null && GOAL_PRESETS.some((preset) => preset === goal);
   const customNumber = Number(customValue);
@@ -209,32 +213,69 @@ function ProgressPage() {
 
       <Section title="Badges">
         <ul className="grid grid-cols-3 gap-2">
-          {BADGE_DAYS.map((badge) => {
-            const earned = stats.bestStreak >= badge;
+          {BADGES.map((badge) => {
+            const earned = stats.bestStreak >= badge.days;
             return (
-              <li
-                key={badge}
-                data-earned={earned}
-                aria-label={`${badge}-day streak badge, ${earned ? "earned" : "locked"}`}
-                className={cn(
-                  "flex flex-col items-center gap-1.5 rounded-2xl border px-2 py-4 text-center",
-                  earned ? "border-gold/40 bg-gold/10" : "border-transparent bg-unlogged/60",
-                )}
-              >
-                {earned ? (
-                  <Award className="size-7 text-gold" aria-hidden />
-                ) : (
-                  <Lock className="size-7 text-muted-foreground/60" aria-hidden />
-                )}
-                <p className={cn("text-lg leading-none font-semibold tabular-nums", !earned && "text-muted-foreground")}>
-                  {badge}
-                </p>
-                <p className="text-[11px] text-muted-foreground">day streak</p>
+              <li key={badge.days}>
+                <button
+                  type="button"
+                  data-earned={earned}
+                  aria-label={`${badge.name}, ${badge.days}-day streak badge, ${earned ? "earned" : "locked"}`}
+                  onClick={() => setOpenBadge(badge)}
+                  className={cn(
+                    "relative flex w-full flex-col items-center gap-1 rounded-2xl border px-2 pt-3 pb-3 text-center transition-transform active:scale-95",
+                    earned ? "border-gold/40 bg-gold/10" : "border-transparent bg-unlogged/60",
+                  )}
+                >
+                  {!earned && (
+                    <Lock className="absolute top-2 right-2 size-3.5 text-muted-foreground/70" aria-hidden />
+                  )}
+                  <BadgeArt badge={badge} earned={earned} className="w-full max-w-20" />
+                  <p className={cn("mt-1 text-sm leading-tight font-semibold", !earned && "text-muted-foreground")}>
+                    {badge.name}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">{badge.days} days</p>
+                </button>
               </li>
             );
           })}
         </ul>
       </Section>
+
+      <Dialog
+        open={openBadge !== null}
+        onOpenChange={(open) => {
+          if (!open) setOpenBadge(null);
+        }}
+      >
+        <DialogContent className="max-w-xs rounded-3xl border-border bg-card text-center">
+          {openBadge && (
+            <div className="flex flex-col items-center" data-testid="badge-detail">
+              <div className="relative flex size-44 items-center justify-center">
+                {openBadgeEarned && (
+                  <div className="spotlight-glow pointer-events-none absolute inset-4 rounded-full" aria-hidden />
+                )}
+                <BadgeArt badge={openBadge} earned={openBadgeEarned} className="relative size-40" />
+              </div>
+              <p
+                className={cn(
+                  "mt-3 flex items-center gap-1.5 text-xs font-semibold tracking-[0.2em] uppercase",
+                  openBadgeEarned ? "text-gold" : "text-muted-foreground",
+                )}
+              >
+                {!openBadgeEarned && <Lock className="size-3.5" aria-hidden />}
+                {openBadgeEarned ? "Earned" : "Locked"}
+              </p>
+              <DialogTitle className="mt-1 text-2xl font-semibold">{openBadge.name}</DialogTitle>
+              <DialogDescription className="mt-1">
+                {openBadgeEarned
+                  ? `You reached a ${openBadge.days}-day streak.`
+                  : `Reach a ${openBadge.days}-day streak to unlock it. Your best so far is ${stats.bestStreak} ${stats.bestStreak === 1 ? "day" : "days"}.`}
+              </DialogDescription>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

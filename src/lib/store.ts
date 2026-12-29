@@ -13,9 +13,14 @@ import {
 
 const STORAGE_KEY = "daymark.v1";
 
-export type TrackerState = { days: DayMap; goal: number | null };
+export type TrackerState = {
+  days: DayMap;
+  goal: number | null;
+  /** Badges whose spotlight was already shown, so each one celebrates only once. */
+  celebrated: readonly number[];
+};
 
-const EMPTY: TrackerState = { days: {}, goal: null };
+const EMPTY: TrackerState = { days: {}, goal: null, celebrated: [] };
 
 let state: TrackerState = EMPTY;
 let loaded = false;
@@ -37,7 +42,11 @@ function read(): TrackerState {
     }
     const rawGoal = record["goal"];
     const goal = typeof rawGoal === "number" && isValidGoal(rawGoal) ? rawGoal : null;
-    return { days, goal };
+    const rawCelebrated = record["celebrated"];
+    const celebrated = Array.isArray(rawCelebrated)
+      ? rawCelebrated.filter((value): value is number => typeof value === "number")
+      : [];
+    return { days, goal, celebrated };
   } catch {
     return EMPTY;
   }
@@ -96,11 +105,41 @@ export function logDay(key: string, status: DayStatus | null, todayKey: string):
   if (status === null) delete days[key];
   else days[key] = status;
 
-  const before = earnedBadges(computeStats(current.days, todayKey).bestStreak);
-  const after = earnedBadges(computeStats(days, todayKey).bestStreak);
-  if (!commit({ ...current, days })) return;
-  const newest = after.filter((badge) => !before.includes(badge)).at(-1);
-  if (newest !== undefined) toast.success(`${newest}-day badge earned`);
+  const before = new Set([
+    ...current.celebrated,
+    ...earnedBadges(computeStats(current.days, todayKey).bestStreak),
+  ]);
+  const fresh = earnedBadges(computeStats(days, todayKey).bestStreak).filter(
+    (badge) => !before.has(badge),
+  );
+  const celebrated = fresh.length > 0 ? [...before].sort((a, b) => a - b).concat(fresh) : current.celebrated;
+  if (!commit({ ...current, days, celebrated })) return;
+  const newest = fresh.at(-1);
+  if (newest !== undefined) showSpotlight(newest);
+}
+
+// The badge currently shown in the spotlight; not saved, it lasts until dismissed.
+let spotlight: number | null = null;
+const spotlightListeners = new Set<() => void>();
+
+function showSpotlight(days: number | null): void {
+  spotlight = days;
+  spotlightListeners.forEach((listener) => listener());
+}
+
+export function dismissSpotlight(): void {
+  showSpotlight(null);
+}
+
+export function useSpotlight(): number | null {
+  return useSyncExternalStore(
+    (listener) => {
+      spotlightListeners.add(listener);
+      return () => spotlightListeners.delete(listener);
+    },
+    () => spotlight,
+    () => null,
+  );
 }
 
 export function setGoal(goal: number | null): void {

@@ -11,6 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { BadgeSpotlight } from "../components/BadgeSpotlight";
 import { BottomNav } from "../components/BottomNav";
 import { Toaster } from "../components/ui/sonner";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -143,6 +144,7 @@ function RootComponent() {
         </main>
         <BottomNav />
       </div>
+      <BadgeSpotlight />
       <Toaster position="top-center" theme="dark" duration={2500} />
     </QueryClientProvider>
   );
