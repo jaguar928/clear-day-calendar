@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { AccessibilityInfo, StyleSheet, View } from "react-native";
+import { type ReactNode, useState } from "react";
+import { AccessibilityInfo, Platform, StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
 import { GestureDetector, useCompetingGestures, usePanGesture, useTapGesture } from "react-native-gesture-handler";
 import Animated, {
@@ -30,12 +30,15 @@ export function BadgeCoin({ badge, earned, size }: Props) {
   const [showingBack, setShowingBack] = useState(false);
   const turn = useSharedValue(0);
   const target = useSharedValue(0);
+  // The face a drag began on, which bounds it to one turn, and the angle it picked the medal up at.
+  const home = useSharedValue(0);
   const grab = useSharedValue(0);
   const degreesPerPoint = 180 / size;
 
   const settled = (odd: boolean) => {
     setShowingBack(odd);
-    AccessibilityInfo.announceForAccessibilityWithOptions(odd ? "Back of the badge" : "Front of the badge", { queue: true });
+    // Quick view has no queued announcement; the label on the medal changes there instead.
+    if (Platform.OS !== "web") AccessibilityInfo.announceForAccessibilityWithOptions(odd ? "Back of the badge" : "Front of the badge", { queue: true });
   };
 
   const goTo = (next: number, velocity: number) => {
@@ -59,6 +62,7 @@ export function BadgeCoin({ badge, earned, size }: Props) {
     onBegin: () => {
       "worklet";
       cancelAnimation(turn);
+      home.value = Math.round(turn.value / 180) * 180;
       grab.value = turn.value;
     },
     onUpdate: (e) => {
@@ -72,11 +76,10 @@ export function BadgeCoin({ badge, earned, size }: Props) {
         if (Math.abs(e.translationX) > 40 || Math.abs(e.velocityX) > 400) flip();
         return;
       }
-      // A flick carries the medal on, at most one more face, and it always comes to rest flat.
+      // A flick carries the medal on, at most one face from where the drag began, and it always comes to rest flat.
       const reach = (project(e.velocityX) / size) * 180;
-      const nearest = Math.round(turn.value / 180) * 180;
       const landing = Math.round((turn.value + reach) / 180) * 180;
-      goTo(Math.max(nearest - 180, Math.min(nearest + 180, landing)), e.velocityX * degreesPerPoint);
+      goTo(Math.max(home.value - 180, Math.min(home.value + 180, landing)), e.velocityX * degreesPerPoint);
     },
   });
   const tap = useTapGesture({
@@ -119,7 +122,7 @@ export function BadgeCoin({ badge, earned, size }: Props) {
 }
 
 // The back is pre-rotated 180 degrees; each face also hides past edge-on, for renderers that ignore backfaceVisibility.
-function Face({ turn, offset, children }: { turn: SharedValue<number>; offset: number; children: React.ReactNode }) {
+function Face({ turn, offset, children }: { turn: SharedValue<number>; offset: number; children: ReactNode }) {
   const style = useAnimatedStyle(() => {
     const angle = turn.value + offset;
     return {
