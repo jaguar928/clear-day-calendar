@@ -165,6 +165,24 @@ export function earnedBadges(bestStreak: number): number[] {
   return BADGE_DAYS.filter((days) => bestStreak >= days);
 }
 
+/**
+ * The day a badge was first earned: the day a run of clean days first reached `target` days.
+ * Null while no run has reached it. It follows the day map, so editing past days moves it.
+ */
+export function badgeEarnedOn(days: DayMap, target: number, todayKey: string): string | null {
+  const keys = Object.keys(days)
+    .filter((key) => key <= todayKey && days[key] === "clean")
+    .sort();
+  let run = 0;
+  let previous: string | null = null;
+  for (const key of keys) {
+    run = previous !== null && addDays(previous, 1) === key ? run + 1 : 1;
+    previous = key;
+    if (run >= target) return key;
+  }
+  return null;
+}
+
 export const GOAL_PRESETS = [7, 30, 90] as const;
 export const MAX_GOAL = 3650;
 
@@ -210,6 +228,12 @@ export function dayLabel(key: string, todayKey: string): string {
   const date = parseKey(key);
   const base = `${WEEKDAY_NAMES[date.getDay()]} ${date.getDate()} ${MONTH_NAMES[date.getMonth()]}`;
   return key.slice(0, 4) === todayKey.slice(0, 4) ? base : `${base} ${date.getFullYear()}`;
+}
+
+/** "29 December 2026" for a day key. */
+export function dateLabel(key: string): string {
+  const date = parseKey(key);
+  return `${date.getDate()} ${MONTH_NAMES[date.getMonth()]} ${date.getFullYear()}`;
 }
 
 /** Example days for a first launch: about six weeks ending yesterday, with two relapses and a gap. */

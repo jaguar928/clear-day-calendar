@@ -3,6 +3,8 @@ import { describe, expect, it } from "bun:test";
 import {
   exampleDays,
   computeStats,
+  badgeEarnedOn,
+  dateLabel,
   earnedBadges,
   goalProgress,
   levelFor,
@@ -97,5 +99,32 @@ describe("example days", () => {
     const stats = computeStats(exampleDays("2026-12-29"), "2026-12-29");
     expect(stats.currentStreak).toBe(18);
     expect(stats.totalRelapse).toBe(2);
+  });
+});
+
+describe("badge earned date", () => {
+  const log = {
+    "2026-12-01": "clean",
+    "2026-12-02": "clean",
+    "2026-12-03": "relapse",
+    "2026-12-04": "clean",
+    "2026-12-05": "clean",
+    "2026-12-06": "clean",
+    "2026-12-07": "clean",
+    "2026-12-09": "clean",
+  } as const;
+
+  it("is the day the streak first reached the badge's number of days", () => {
+    expect(badgeEarnedOn(log, 3, "2026-12-31")).toBe("2026-12-06");
+    expect(dateLabel("2026-12-06")).toBe("6 December 2026");
+  });
+
+  it("is null while no streak has reached it", () => {
+    expect(badgeEarnedOn(log, 7, "2026-12-31")).toBeNull();
+  });
+
+  it("moves when a past day is edited", () => {
+    expect(badgeEarnedOn({ ...log, "2026-12-03": "clean" }, 3, "2026-12-31")).toBe("2026-12-03");
+    expect(badgeEarnedOn({ ...log, "2026-12-03": "clean", "2026-12-08": "clean" }, 7, "2026-12-31")).toBe("2026-12-07");
   });
 });

@@ -12,7 +12,7 @@ import { READABLE_WIDTH } from "@/lib/layout";
 import { useTracker } from "@/lib/store";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
-import { computeStats } from "@/lib/tracker";
+import { badgeEarnedOn, computeStats, dateLabel } from "@/lib/tracker";
 import { useToday } from "@/lib/use-today";
 
 export default function BadgeScreen() {
@@ -34,6 +34,7 @@ export default function BadgeScreen() {
   }
 
   const earned = stats.bestStreak >= badge.days;
+  const earnedOn = earned ? badgeEarnedOn(log, badge.days, today) : null;
   const left = badge.days - stats.currentStreak;
   return (
     <ScrollView
@@ -66,6 +67,14 @@ export default function BadgeScreen() {
           ? `You reached a ${badge.days}-day streak.`
           : `Unlocks at a ${badge.days}-day streak.\n${left} ${left === 1 ? "day" : "days"} to go.`}
       </Text>
+      {earnedOn ? (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 12 }}>
+          <SymbolView {...symbolProps("calendar")} size={17} tintColor={c.brass} />
+          <Text testID="badge-earned-on" style={{ fontSize: 17, lineHeight: 22, fontWeight: "600", color: c.foreground }}>
+            Earned on {dateLabel(earnedOn)}
+          </Text>
+        </View>
+      ) : null}
       <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 20 }}>
         <SymbolView {...symbolProps("arrow.triangle.2.circlepath")} size={15} tintColor={c.mutedForeground} />
         <Text style={{ fontSize: 13, lineHeight: 18, color: c.mutedForeground }}>Drag or tap the badge to turn it over</Text>
